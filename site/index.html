@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>הסוכן שלי</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eef3f8;
+      color: #172838;
+      font: 1.05rem/1.7 Arial, sans-serif;
+    }
+    main { width: min(100% - 2rem, 62rem); margin: 3rem auto; }
+    header {
+      padding: clamp(1.5rem, 5vw, 3.5rem);
+      border-radius: 1.5rem;
+      background: linear-gradient(125deg, #12273c, #07545b);
+      color: #fff;
+    }
+    h1 { margin: 0 0 .75rem; font-size: clamp(2.6rem, 8vw, 5rem); line-height: 1.15; }
+    h2 { margin: 0 0 .5rem; font-size: 1.55rem; }
+    p { margin: 0; }
+    .profile { color: #bff7ea; }
+    section { margin-block-start: 2rem; }
+    .mission { max-width: 46rem; }
+    ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: .85rem;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      padding: 1.1rem 1.3rem;
+      border: 1px solid #d4dfe7;
+      border-radius: 1rem;
+      background: white;
+    }
+    strong { display: block; color: #07545b; }
+    .menu li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+    .menu button {
+      border: 0;
+      border-radius: .5rem;
+      padding: .4rem .75rem;
+      background: #07545b;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+    .menu button:focus-visible { outline: 2px solid #172838; outline-offset: 3px; }
+    .menu button:disabled { opacity: .7; cursor: wait; }
+    .menu output:empty { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>הסוכן שלי</h1>
+      <p class="profile"><bdi>ShirelG</bdi> · ניהול טכנולוגיה</p>
+    </header>
+    <section class="mission">
+      <h2>מה הסוכן יעשה?</h2>
+      <p>סוכן הבינה המלאכותית שלי יעזור לי לנהל פרויקטים טכנולוגיים. הוא יעקוב אחר אבני דרך, יתריע על עיכובים וחריגות תקציב, ויסכם את מצב הפרויקט לקראת ישיבות כדי לעזור לצוות לתעדף משימות.</p>
+    </section>
+    <section>
+      <h2>שלושה כלים שהסוכן יצטרך</h2>
+      <ul role="list">
+        <li><strong><bdi>Jira</bdi></strong>מעקב אחר משימות, תלויות ואבני דרך.</li>
+        <li><strong><bdi>Google Sheets</bdi></strong>השוואה בין התקציב המתוכנן להוצאות בפועל.</li>
+        <li><strong><bdi>Google Calendar</bdi></strong>מעקב אחר מועדי יעד והכנת עדכונים לישיבות.</li>
+      </ul>
+    </section>
+    <section aria-labelledby="menu-title">
+      <h2 id="menu-title">תפריט השף</h2>
+      <ul class="menu" role="list">
+        <li>
+          <strong>סלט ירקות</strong>
+          <button type="button" data-dish="1">האם המנה מכילה אגוזים?</button>
+          <output aria-live="polite"></output>
+        </li>
+        <li>
+          <strong>עוף בשקדים</strong>
+          <button type="button" data-dish="2">האם המנה מכילה אגוזים?</button>
+          <output aria-live="polite"></output>
+        </li>
+        <li>
+          <strong>מרק עדשים</strong>
+          <button type="button" data-dish="3">האם המנה מכילה אגוזים?</button>
+          <output aria-live="polite"></output>
+        </li>
+      </ul>
+    </section>
+  </main>
+  <script>
+    for (const button of document.querySelectorAll(".menu button")) {
+      button.addEventListener("click", async () => {
+        const answer = button.nextElementSibling;
+        const url = new URL("https://chef-kitchen.shirel-giladi.workers.dev/");
+        url.searchParams.set("dish", button.dataset.dish);
+
+        button.disabled = true;
+        answer.value = "בודקים מול השף…";
+        try {
+          const response = await fetch(url);
+          const result = await response.json();
+          if (!response.ok || typeof result.answer !== "string") {
+            throw new Error("Missing chef response");
+          }
+          answer.value = result.answer;
+        } catch {
+          answer.value = "לא התקבלה תשובה מהשף. אפשר לנסות שוב.";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

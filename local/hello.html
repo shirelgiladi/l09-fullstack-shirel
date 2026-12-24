@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>You are now inside my laptop</title>
+</head>
+<body>
+  <main>
+    <h1>You are now inside my laptop</h1>
+    <p>Current time: <time id="clock"></time></p>
+  </main>
+  <script>
+    const clock = document.getElementById("clock");
+    const format = new Intl.DateTimeFormat(undefined, { timeStyle: "medium" });
+
+    function updateClock() {
+      clock.textContent = format.format(new Date());
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
